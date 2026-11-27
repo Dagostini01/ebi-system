@@ -3,12 +3,13 @@ import { Link } from 'react-router-dom';
 import * as QRCode from 'qrcode';
 
 import {
+  ensureChildQr,
   fetchCurrentResponsavel,
   fetchResponsavelChildrenWithTodayTimes,
   fetchTodayEbiContextForResponsavel
 } from '@/domain/ebi/services/ebi';
 import type { ChildWithTodayTimes, EbiDayContext, ResponsavelProfile } from '@/domain/ebi/types';
-import { buildQrPayload } from '@/shared/lib/qrPayload';
+import { buildChildQr } from '@/shared/lib/qrPayload';
 import { StatCard } from '@/shared/ui/StatCard';
 import { formatWeekdayList, getWeekdayLabel } from '@/shared/utils/weekday';
 
@@ -19,8 +20,8 @@ export default function PainelResponsavelPage() {
   const [responsavel, setResponsavel] = useState<ResponsavelProfile | null>(null);
   const [contextoHoje, setContextoHoje] = useState<EbiDayContext | null>(null);
   const [qrFilhoIndex, setQrFilhoIndex] = useState<number | null>(null);
-  const [qrTipo, setQrTipo] = useState<'entrada' | 'saida' | null>(null);
   const [qrImagem, setQrImagem] = useState<string | null>(null);
+  const [qrErro, setQrErro] = useState<string | null>(null);
 
   const carregar = useCallback(async () => {
     setCarregando(true);
@@ -46,20 +47,19 @@ export default function PainelResponsavelPage() {
     void carregar();
   }, [carregar]);
 
-  const gerarQRCode = async (idx: number, tipo: 'entrada' | 'saida') => {
-    setQrFilhoIndex(idx);
-    setQrTipo(tipo);
-
+  const gerarQRCode = async (idx: number) => {
     const filho = filhos[idx];
-    const dataAtual = new Date().toISOString().split('T')[0];
-    const payload = buildQrPayload(tipo, filho.nome, filho.codigoRetirada, dataAtual);
-    const qrData = JSON.stringify(payload);
+    if (!filho) return;
+    setQrFilhoIndex(idx);
+    setQrErro(null);
+    setQrImagem(null);
 
     try {
-      const url = await QRCode.toDataURL(qrData);
+      const token = await ensureChildQr(filho.id);
+      const url = await QRCode.toDataURL(buildChildQr(filho.id, token));
       setQrImagem(url);
     } catch (error) {
-      console.error('Erro ao gerar QR Code', error);
+      setQrErro(error instanceof Error ? error.message : 'Não foi possível gerar o QR.');
     }
   };
 
@@ -199,11 +199,8 @@ export default function PainelResponsavelPage() {
                 </div>
 
                 <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-                  <button type="button" onClick={() => gerarQRCode(idx, 'entrada')} className="primary-button w-full sm:w-auto" disabled={!ebiAberto}>
-                    Gerar QR de entrada
-                  </button>
-                  <button type="button" onClick={() => gerarQRCode(idx, 'saida')} className="danger-button w-full sm:w-auto" disabled={!ebiAberto}>
-                    Gerar QR de saída
+                  <button type="button" onClick={() => void gerarQRCode(idx)} className="primary-button w-full sm:w-auto" disabled={!ebiAberto}>
+                    Gerar QR
                   </button>
                 </div>
               </div>
@@ -217,22 +214,25 @@ export default function PainelResponsavelPage() {
                       Quando o admin abrir o EBI da comum {responsavel?.comum ?? contextoHoje?.comum}, os botões de QR serão liberados.
                     </p>
                   </>
-                ) : qrFilhoIndex === idx && qrTipo && qrImagem ? (
+                ) : qrFilhoIndex === idx && qrErro ? (
                   <>
-                    <span className={qrTipo === 'entrada' ? 'status-chip-green' : 'status-chip-rose'}>
-                      {qrTipo === 'entrada' ? 'QR de entrada' : 'QR de saída'}
-                    </span>
+                    <span className="status-chip-rose">QR indisponível</span>
+                    <p className="mt-4 text-lg font-semibold text-slate-900">{qrErro}</p>
+                  </>
+                ) : qrFilhoIndex === idx && qrImagem ? (
+                  <>
+                    <span className="status-chip-green">QR da criança</span>
                     <img src={qrImagem} alt="QR Code" width={190} height={190} className="mt-4 w-full max-w-[190px] rounded-3xl bg-white p-3 shadow-sm" />
                     <p className="mt-4 text-sm leading-6 text-slate-500">
-                      Apresente este QR para a equipe do EBI registrar {qrTipo === 'entrada' ? 'a chegada' : 'a retirada'}.
+                      Apresente este mesmo QR na entrada e na saída. A equipe registra cada momento.
                     </p>
                   </>
                 ) : (
                   <>
                     <span className="status-chip-blue">QR pronto em 1 clique</span>
-                    <p className="mt-4 text-lg font-semibold text-slate-900">Selecione o tipo de QR acima</p>
+                    <p className="mt-4 text-lg font-semibold text-slate-900">Toque em Gerar QR</p>
                     <p className="mt-2 max-w-xs text-sm leading-6 text-slate-500">
-                      O código será gerado aqui para facilitar a leitura no momento do atendimento.
+                      O mesmo código serve para a entrada e, depois, para a saída.
                     </p>
                   </>
                 )}

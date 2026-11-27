@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 
-import { login } from '@/domain/ebi/services/ebi';
+import { login, type SessionRole } from '@/domain/ebi/services/ebi';
 import type { LoginTipo } from '@/domain/ebi/types';
 
 const TIPOS: { id: LoginTipo; label: string; descricao: string; chip: string }[] = [
@@ -25,10 +25,11 @@ const TIPOS: { id: LoginTipo; label: string; descricao: string; chip: string }[]
   }
 ];
 
-const DESTINO: Record<LoginTipo, string> = {
+const DESTINO: Record<SessionRole, string> = {
   responsavel: '/pai-dashboard',
   admin: '/admin/dashboard',
-  coordenador: '/coordenador/dashboard'
+  coordenador: '/coordenador/dashboard',
+  master: '/master/dashboard'
 };
 
 const HERO: Record<LoginTipo, { titulo: string; texto: string }> = {
@@ -73,8 +74,8 @@ export default function LoginPage() {
     setEnviando(true);
     setErro(null);
     try {
-      await login(tipo, email, senha);
-      navigate(DESTINO[tipo]);
+      const papel = await login(tipo, email, senha);
+      navigate(DESTINO[papel]);
     } catch (err) {
       setErro(err instanceof Error ? err.message : 'Não foi possível entrar. Tente de novo.');
     } finally {

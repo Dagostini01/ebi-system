@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import { loginMaster } from '@/domain/ebi/services/ebi';
-import { isMasterConfigured } from '@/shared/lib/env';
 
 export default function MasterLoginPage() {
   const navigate = useNavigate();
@@ -24,18 +23,6 @@ export default function MasterLoginPage() {
       setEnviando(false);
     }
   };
-
-  if (!isMasterConfigured()) {
-    return (
-      <div className="mx-auto max-w-lg page-shell">
-        <h1 className="text-2xl font-black text-slate-900">Acesso não configurado</h1>
-        <p className="mt-3 text-sm leading-6 text-slate-600">
-          Defina <code className="rounded bg-slate-100 px-1">VITE_MASTER_EMAIL</code> e{' '}
-          <code className="rounded bg-slate-100 px-1">VITE_MASTER_PASSWORD</code> no arquivo <code className="rounded bg-slate-100 px-1">.env</code> local.
-        </p>
-      </div>
-    );
-  }
 
   return (
     <div className="mx-auto max-w-md">

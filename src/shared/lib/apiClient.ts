@@ -15,39 +15,49 @@ type JsonMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 
 export async function apiRequest<T>(
   path: string,
-  options: { method?: JsonMethod; body?: unknown; headers?: Record<string, string> } = {}
+  options: { method?: JsonMethod; body?: unknown; headers?: Record<string, string> } = {},
+  allowRefresh = true
 ): Promise<T> {
-  const base = getApiBaseUrl();
-  if (!base) {
-    throw new ApiError('VITE_API_BASE_URL não configurada', 0);
+  const response = await send(path, options);
+
+  if (response.status === 401 && allowRefresh && !path.startsWith('/auth/')) {
+    const refreshed = await send('/auth/refresh', { method: 'POST' });
+    if (refreshed.ok) return apiRequest(path, options, false);
   }
 
-  const url = `${base}${path.startsWith('/') ? path : `/${path}`}`;
-  const { method = 'GET', body, headers = {} } = options;
-
-  const res = await fetch(url, {
-    method,
-    headers: {
-      'Content-Type': 'application/json',
-      ...headers
-    },
-    body: body === undefined ? undefined : JSON.stringify(body)
-  });
-
-  const text = await res.text();
+  const text = await response.text();
   const parsed = text ? safeJsonParse(text) : undefined;
+  if (!response.ok) {
+    throw new ApiError(messageFrom(parsed, response.statusText), response.status, parsed);
+  }
+  return parsed as T;
+}
 
-  if (!res.ok) {
-    throw new ApiError(
-      typeof parsed === 'object' && parsed && 'message' in parsed
-        ? String((parsed as { message: unknown }).message)
-        : res.statusText,
-      res.status,
-      parsed
-    );
+async function send(
+  path: string,
+  options: { method?: JsonMethod; body?: unknown; headers?: Record<string, string> }
+): Promise<Response> {
+  const base = getApiBaseUrl();
+  const url = `${base}${path.startsWith('/') ? path : `/${path}`}`;
+  const headers = { ...options.headers };
+  if (options.body !== undefined && !headers['Content-Type']) {
+    headers['Content-Type'] = 'application/json';
   }
 
-  return parsed as T;
+  return fetch(url, {
+    method: options.method ?? 'GET',
+    headers,
+    credentials: 'include',
+    body: options.body === undefined ? undefined : JSON.stringify(options.body)
+  });
+}
+
+function messageFrom(parsed: unknown, fallback: string): string {
+  if (parsed && typeof parsed === 'object' && 'error' in parsed) {
+    const message = (parsed as { error?: { message?: unknown } }).error?.message;
+    if (typeof message === 'string' && message.trim()) return message;
+  }
+  return fallback || 'Não foi possível concluir a operação.';
 }
 
 function safeJsonParse(text: string): unknown {

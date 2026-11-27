@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
-import { fetchCheckInsForDate } from '@/domain/ebi/services/ebi';
+import { civilToday, fetchCheckInsForDate } from '@/domain/ebi/services/ebi';
 import type { CheckInEvent } from '@/domain/ebi/types';
 import { StatCard } from '@/shared/ui/StatCard';
 
 export default function AdminPresencasDoDiaPage() {
   const navigate = useNavigate();
-  const dataHoje = new Date().toISOString().split('T')[0];
+  const dataHoje = civilToday();
   const [presencas, setPresencas] = useState<CheckInEvent[]>([]);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState<string | null>(null);

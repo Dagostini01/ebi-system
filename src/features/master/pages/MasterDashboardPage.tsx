@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 
 import {
+  civilToday,
   fetchAllEbiContextsForDate,
   fetchComunsCongregacao,
   fetchCurrentStaff,
@@ -12,7 +13,7 @@ import { StatCard } from '@/shared/ui/StatCard';
 import { formatWeekdayList, getWeekdayLabel } from '@/shared/utils/weekday';
 
 export default function MasterDashboardPage() {
-  const hoje = new Date().toISOString().split('T')[0];
+  const hoje = civilToday();
   const [staff, setStaff] = useState<StaffProfile | null>(null);
   const [comuns, setComuns] = useState<ComumCongregacao[]>([]);
   const [contextos, setContextos] = useState<EbiDayContext[]>([]);

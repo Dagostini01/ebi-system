@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 
 import {
+  civilToday,
   closeTodayEbi,
   fetchAggregatedPresencesForDate,
   fetchCurrentStaff,
@@ -15,7 +16,7 @@ import { StatCard } from '@/shared/ui/StatCard';
 import { formatWeekdayList, getWeekdayLabel } from '@/shared/utils/weekday';
 
 export default function AdminDashboardPage() {
-  const hoje = new Date().toISOString().split('T')[0];
+  const hoje = civilToday();
   const [dataSelecionada, setDataSelecionada] = useState(hoje);
   const [presencas, setPresencas] = useState<AggregatedPresence[]>([]);
   const [carregando, setCarregando] = useState(false);

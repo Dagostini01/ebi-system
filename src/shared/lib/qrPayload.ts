@@ -1,43 +1,25 @@
-import type { CheckInAction, QrPayloadV1 } from '@/domain/ebi/types';
-
-function isAction(value: unknown): value is CheckInAction {
-  return value === 'entrada' || value === 'saida';
+export interface ChildQrPayload {
+  version: 1;
+  childId: string;
+  token: string;
 }
 
-export function parseQrPayload(raw: string): QrPayloadV1 | null {
+export function buildChildQr(childId: string, token: string): string {
+  const payload: ChildQrPayload = { version: 1, childId, token };
+  return JSON.stringify(payload);
+}
+
+export function readQrToken(raw: string): string | null {
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+
   try {
-    const payload = JSON.parse(raw) as Record<string, unknown>;
-
-    if (
-      !isAction(payload.acao) ||
-      typeof payload.nome !== 'string' ||
-      typeof payload.codigo !== 'string' ||
-      typeof payload.data !== 'string'
-    ) {
-      return null;
+    const payload = JSON.parse(trimmed) as Record<string, unknown>;
+    if (payload.version === 1 && typeof payload.token === 'string' && payload.token.trim().length >= 20) {
+      return payload.token.trim();
     }
-
-    if (payload.version === undefined || payload.version === 1) {
-      return {
-        version: 1,
-        acao: payload.acao,
-        nome: payload.nome,
-        codigo: payload.codigo,
-        data: payload.data
-      };
-    }
-
     return null;
   } catch {
-    return null;
+    return trimmed.length >= 20 ? trimmed : null;
   }
-}
-
-export function buildQrPayload(
-  acao: CheckInAction,
-  nome: string,
-  codigo: string,
-  data: string
-): QrPayloadV1 {
-  return { version: 1, acao, nome, codigo, data };
 }

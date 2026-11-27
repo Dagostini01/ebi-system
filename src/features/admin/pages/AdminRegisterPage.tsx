@@ -139,7 +139,8 @@ export default function AdminRegisterPage() {
           <label className="app-label" htmlFor="senha">
             Senha inicial
           </label>
-          <input id="senha" type="password" value={senha} onChange={(e) => setSenha(e.target.value)} className="app-input" required />
+          <input id="senha" type="password" value={senha} onChange={(e) => setSenha(e.target.value)} className="app-input" minLength={12} required />
+          <p className="mt-2 text-xs text-slate-500">Mínimo de 12 caracteres.</p>
         </div>
 
         <div className="flex flex-wrap gap-3">

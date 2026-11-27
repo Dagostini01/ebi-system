@@ -1,7 +1,10 @@
 import { useState } from 'react';
-import { Link, NavLink } from 'react-router-dom';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
+
+import { logout } from '@/domain/ebi/services/ebi';
 
 export default function Navbar() {
+  const navigate = useNavigate();
   const [openResponsavel, setOpenResponsavel] = useState(false);
   const [openEquipe, setOpenEquipe] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -20,6 +23,11 @@ export default function Navbar() {
   const toggleEquipe = () => {
     setOpenEquipe(!openEquipe);
     setOpenResponsavel(false);
+  };
+
+  const sair = () => {
+    closeMenus();
+    void logout().finally(() => navigate('/login'));
   };
 
   return (
@@ -63,6 +71,13 @@ export default function Navbar() {
           >
             Entrar
           </Link>
+          <button
+            type="button"
+            onClick={sair}
+            className="w-full rounded-full bg-white px-4 py-2 text-center text-sm font-semibold text-slate-600 transition hover:bg-slate-100 sm:w-auto"
+          >
+            Sair
+          </button>
 
           <div className="relative w-full sm:w-auto">
             <button

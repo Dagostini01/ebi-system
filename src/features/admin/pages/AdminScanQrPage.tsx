@@ -2,35 +2,33 @@ import { Html5QrcodeScanner } from 'html5-qrcode';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { registerScan } from '@/domain/ebi/services/ebi';
-import type { CheckInEvent, QrPayloadV1 } from '@/domain/ebi/types';
-import { parseQrPayload } from '@/shared/lib/qrPayload';
+import type { CheckInEvent } from '@/domain/ebi/types';
+import { readQrToken } from '@/shared/lib/qrPayload';
 
 export default function AdminScanQrPage() {
-  const [resultado, setResultado] = useState<QrPayloadV1 | null>(null);
   const [eventoRegistrado, setEventoRegistrado] = useState<CheckInEvent | null>(null);
   const [mensagem, setMensagem] = useState('');
-  const ultimaLeituraRef = useRef('');
+  const ultimaLeituraRef = useRef<{ data: string; at: number } | null>(null);
 
   const handleScan = useCallback(async (data: string) => {
-    if (!data || data === ultimaLeituraRef.current) return;
+    const anterior = ultimaLeituraRef.current;
+    if (!data || (anterior?.data === data && Date.now() - anterior.at < 2000)) return;
 
-    const payload = parseQrPayload(data);
-    if (!payload) {
+    const token = readQrToken(data);
+    if (!token) {
       setMensagem('❌ QR Code inválido');
       setTimeout(() => setMensagem(''), 3000);
       return;
     }
 
-    ultimaLeituraRef.current = data;
+    ultimaLeituraRef.current = { data, at: Date.now() };
 
     try {
-      const evento = await registerScan(payload);
-      setResultado(payload);
+      const evento = await registerScan(token);
       setEventoRegistrado(evento);
-      setMensagem(`✅ ${payload.acao === 'entrada' ? 'Entrada' : 'Saída'} registrada com sucesso às ${evento.horario}`);
+      setMensagem(`✅ ${evento.acao === 'entrada' ? 'Entrada' : 'Saída'} registrada com sucesso às ${evento.horario}`);
       setTimeout(() => setMensagem(''), 6000);
     } catch (error) {
-      setResultado(null);
       setEventoRegistrado(null);
       const message = error instanceof Error ? error.message : 'Falha ao registrar';
       setMensagem(`❌ ${message}`);
@@ -114,12 +112,12 @@ export default function AdminScanQrPage() {
         </div>
       </section>
 
-      {resultado && eventoRegistrado && (
+      {eventoRegistrado && (
         <section className="page-shell">
           <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
             <div>
-              <p className={resultado.acao === 'entrada' ? 'status-chip-green' : 'status-chip-rose'}>
-                {resultado.acao === 'entrada' ? 'Entrada confirmada' : 'Saída confirmada'}
+              <p className={eventoRegistrado.acao === 'entrada' ? 'status-chip-green' : 'status-chip-rose'}>
+                {eventoRegistrado.acao === 'entrada' ? 'Entrada confirmada' : 'Saída confirmada'}
               </p>
               <h2 className="mt-3 text-2xl font-black text-slate-900">Último registro</h2>
             </div>
@@ -136,7 +134,7 @@ export default function AdminScanQrPage() {
             </div>
             <div className="glass-card">
               <p className="text-sm font-semibold text-slate-500">Ação</p>
-              <p className="mt-2 text-lg font-bold capitalize text-slate-900">{resultado.acao}</p>
+              <p className="mt-2 text-lg font-bold capitalize text-slate-900">{eventoRegistrado.acao}</p>
             </div>
             <div className="glass-card">
               <p className="text-sm font-semibold text-slate-500">Código</p>
@@ -144,7 +142,7 @@ export default function AdminScanQrPage() {
             </div>
             <div className="glass-card">
               <p className="text-sm font-semibold text-slate-500">Data</p>
-              <p className="mt-2 text-lg font-bold text-slate-900">{resultado.data}</p>
+              <p className="mt-2 text-lg font-bold text-slate-900">{eventoRegistrado.date}</p>
             </div>
           </div>
         </section>
