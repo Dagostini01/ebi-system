@@ -3,10 +3,12 @@ import { useNavigate } from 'react-router-dom';
 
 import { civilToday, fetchCheckInsForDate } from '@/domain/ebi/services/ebi';
 import type { CheckInEvent } from '@/domain/ebi/types';
+import { useSession } from '@/shared/auth/SessionContext';
 import { StatCard } from '@/shared/ui/StatCard';
 
 export default function AdminPresencasDoDiaPage() {
   const navigate = useNavigate();
+  const { user } = useSession();
   const dataHoje = civilToday();
   const [presencas, setPresencas] = useState<CheckInEvent[]>([]);
   const [carregando, setCarregando] = useState(true);
@@ -48,8 +50,12 @@ export default function AdminPresencasDoDiaPage() {
             </p>
           </div>
 
-          <button type="button" onClick={() => navigate('/admin/dashboard')} className="secondary-button w-full sm:w-auto">
-            Ver histórico por data
+          <button
+            type="button"
+            onClick={() => navigate(user?.role === 'coordenador' ? '/coordenador/dashboard' : '/admin/dashboard')}
+            className="secondary-button w-full sm:w-auto"
+          >
+            {user?.role === 'coordenador' ? 'Voltar à recepção' : 'Ver histórico por data'}
           </button>
         </div>
 

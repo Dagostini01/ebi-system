@@ -2,9 +2,11 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import { loginMaster } from '@/domain/ebi/services/ebi';
+import { useSession } from '@/shared/auth/SessionContext';
 
 export default function MasterLoginPage() {
   const navigate = useNavigate();
+  const { refresh } = useSession();
   const [email, setEmail] = useState('');
   const [senha, setSenha] = useState('');
   const [enviando, setEnviando] = useState(false);
@@ -16,8 +18,10 @@ export default function MasterLoginPage() {
     setErro(null);
     try {
       await loginMaster(email, senha);
+      await refresh();
       navigate('/master/dashboard');
     } catch (err) {
+      await refresh();
       setErro(err instanceof Error ? err.message : 'Não foi possível entrar.');
     } finally {
       setEnviando(false);

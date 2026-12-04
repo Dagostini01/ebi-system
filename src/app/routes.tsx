@@ -5,6 +5,7 @@ import { authRoutes } from '@/features/auth/routes';
 import { coordenadorRoutes } from '@/features/coordenador/routes';
 import { homeRoutes } from '@/features/home/routes';
 import { masterRoutes } from '@/features/master/routes';
+import { perfilRoutes } from '@/features/perfil/routes';
 import { responsavelRoutes } from '@/features/responsavel/routes';
 
 export function AppRoutes() {
@@ -16,6 +17,7 @@ export function AppRoutes() {
       {adminRoutes}
       {coordenadorRoutes}
       {masterRoutes}
+      {perfilRoutes}
     </Routes>
   );
 }

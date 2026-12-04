@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 
 import { login, type SessionRole } from '@/domain/ebi/services/ebi';
 import type { LoginTipo } from '@/domain/ebi/types';
+import { useSession } from '@/shared/auth/SessionContext';
 
 const TIPOS: { id: LoginTipo; label: string; descricao: string; chip: string }[] = [
   {
@@ -57,6 +58,7 @@ function parseTipo(value: string | null): LoginTipo {
 export default function LoginPage() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
+  const { refresh } = useSession();
   const tipoInicial = parseTipo(searchParams.get('tipo'));
 
   const [tipo, setTipo] = useState<LoginTipo>(tipoInicial);
@@ -75,6 +77,7 @@ export default function LoginPage() {
     setErro(null);
     try {
       const papel = await login(tipo, email, senha);
+      await refresh();
       navigate(DESTINO[papel]);
     } catch (err) {
       setErro(err instanceof Error ? err.message : 'Não foi possível entrar. Tente de novo.');

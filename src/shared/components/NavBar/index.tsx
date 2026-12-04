@@ -1,39 +1,42 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 
-import { logout } from '@/domain/ebi/services/ebi';
+import { roleLabel, roleNav } from '@/domain/ebi/auth/roleGuide';
+import { useSession } from '@/shared/auth/SessionContext';
+import { UserAvatar } from '@/shared/components/UserAvatar';
 
 export default function Navbar() {
   const navigate = useNavigate();
-  const [openResponsavel, setOpenResponsavel] = useState(false);
-  const [openEquipe, setOpenEquipe] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { user, loading, signOut } = useSession();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [perfilAberto, setPerfilAberto] = useState(false);
+  const perfilRef = useRef<HTMLDivElement>(null);
 
-  const closeMenus = () => {
-    setOpenEquipe(false);
-    setOpenResponsavel(false);
-    setMobileMenuOpen(false);
-  };
+  useEffect(() => {
+    if (!perfilAberto) return;
+    const fechar = (event: MouseEvent) => {
+      if (!perfilRef.current?.contains(event.target as Node)) setPerfilAberto(false);
+    };
+    document.addEventListener('mousedown', fechar);
+    return () => document.removeEventListener('mousedown', fechar);
+  }, [perfilAberto]);
 
-  const toggleResponsavel = () => {
-    setOpenResponsavel(!openResponsavel);
-    setOpenEquipe(false);
-  };
-
-  const toggleEquipe = () => {
-    setOpenEquipe(!openEquipe);
-    setOpenResponsavel(false);
+  const fecharMenus = () => {
+    setMenuOpen(false);
+    setPerfilAberto(false);
   };
 
   const sair = () => {
-    closeMenus();
-    void logout().finally(() => navigate('/login'));
+    fecharMenus();
+    void signOut().finally(() => navigate('/login'));
   };
+
+  const links = user ? roleNav(user.role) : [];
 
   return (
     <nav className="sticky top-0 z-50 border-b border-white/60 bg-white/80 backdrop-blur-xl">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8">
-        <Link to="/" onClick={closeMenus} className="flex items-center gap-3">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6 lg:px-8">
+        <Link to={user ? links[0]?.to ?? '/' : '/'} onClick={fecharMenus} className="flex items-center gap-3">
           <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500 to-sky-500 text-xl font-black text-white shadow-lg shadow-emerald-500/20">
             E
           </div>
@@ -43,94 +46,105 @@ export default function Navbar() {
           </div>
         </Link>
 
-        <button
-          type="button"
-          onClick={() => setMobileMenuOpen((value) => !value)}
-          className="inline-flex h-11 items-center justify-center rounded-2xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 shadow-sm sm:hidden"
-        >
-          {mobileMenuOpen ? 'Fechar menu' : 'Abrir menu'}
-        </button>
+        <div className="flex items-center gap-2 sm:order-3">
+          {loading ? (
+            <span className="h-10 w-10 animate-pulse rounded-full bg-slate-200" />
+          ) : (
+            user && (
+              <div className="relative" ref={perfilRef}>
+                <button
+                  type="button"
+                  onClick={() => setPerfilAberto((aberto) => !aberto)}
+                  className="flex items-center gap-2 rounded-full border border-slate-200 bg-white py-1 pl-1 pr-3 text-left shadow-sm transition hover:border-slate-300"
+                  aria-expanded={perfilAberto}
+                  aria-label={`Perfil de ${user.nome}, ${roleLabel(user.role)}`}
+                >
+                  <UserAvatar name={user.nome} role={user.role} size="sm" />
+                  <span className="hidden max-w-[9rem] sm:block">
+                    <span className="block truncate text-sm font-bold text-slate-900">{user.nome}</span>
+                    <span className="block text-xs font-medium text-slate-500">{roleLabel(user.role)}</span>
+                  </span>
+                </button>
+                {perfilAberto && (
+                  <div className="absolute right-0 z-50 mt-3 w-64 rounded-3xl border border-slate-200 bg-white p-3 shadow-2xl shadow-slate-900/10">
+                    <div className="flex items-center gap-3 px-2 py-2">
+                      <UserAvatar name={user.nome} role={user.role} size="sm" />
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-bold text-slate-900">{user.nome}</p>
+                        <p className="text-xs font-medium text-slate-500">{roleLabel(user.role)}</p>
+                      </div>
+                    </div>
+                    <Link
+                      to="/perfil"
+                      onClick={fecharMenus}
+                      className="mt-1 block rounded-2xl px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                    >
+                      Meu perfil
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={sair}
+                      className="block w-full rounded-2xl px-4 py-3 text-left text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                    >
+                      Sair
+                    </button>
+                  </div>
+                )}
+              </div>
+            )
+          )}
 
-        <div className={`${mobileMenuOpen ? 'flex' : 'hidden'} w-full flex-col gap-3 sm:flex sm:w-auto sm:flex-row sm:flex-wrap sm:items-center`}>
-          <NavLink
-            to="/"
-            onClick={closeMenus}
-            className={({ isActive }) =>
-              `w-full rounded-full px-4 py-2 text-center text-sm font-semibold transition sm:w-auto ${
-                isActive ? 'bg-slate-900 text-white' : 'bg-white text-slate-600 hover:bg-slate-100'
-              }`
-            }
-          >
-            Início
-          </NavLink>
-
-          <Link
-            to="/login"
-            onClick={closeMenus}
-            className="w-full rounded-full bg-slate-900 px-4 py-2 text-center text-sm font-semibold text-white transition hover:bg-slate-800 sm:w-auto"
-          >
-            Entrar
-          </Link>
           <button
             type="button"
-            onClick={sair}
-            className="w-full rounded-full bg-white px-4 py-2 text-center text-sm font-semibold text-slate-600 transition hover:bg-slate-100 sm:w-auto"
+            onClick={() => setMenuOpen((aberto) => !aberto)}
+            className="inline-flex h-11 items-center justify-center rounded-2xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 shadow-sm sm:hidden"
           >
-            Sair
+            {menuOpen ? 'Fechar' : 'Menu'}
           </button>
+        </div>
 
-          <div className="relative w-full sm:w-auto">
-            <button
-              type="button"
-              onClick={toggleResponsavel}
-              className="w-full rounded-full bg-emerald-100 px-4 py-2 text-center text-sm font-semibold text-emerald-700 transition hover:bg-emerald-200 sm:w-auto"
-            >
-              Responsável
-            </button>
-            {openResponsavel && (
-              <div className="mt-3 w-full rounded-3xl border border-slate-200 bg-white p-3 shadow-2xl shadow-slate-900/10 sm:absolute sm:right-0 sm:min-w-[15rem]">
-                <Link to="/register" onClick={closeMenus} className="block rounded-2xl px-4 py-3 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-700">
-                  Criar cadastro
-                </Link>
-                <Link to="/cadastro-filho" onClick={closeMenus} className="block rounded-2xl px-4 py-3 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-700">
-                  Cadastrar criança
-                </Link>
-                <Link to="/pai-dashboard" onClick={closeMenus} className="block rounded-2xl px-4 py-3 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-700">
-                  Painel da família
-                </Link>
-              </div>
-            )}
-          </div>
-
-          <div className="relative w-full sm:w-auto">
-            <button
-              type="button"
-              onClick={toggleEquipe}
-              className="w-full rounded-full bg-sky-100 px-4 py-2 text-center text-sm font-semibold text-sky-700 transition hover:bg-sky-200 sm:w-auto"
-            >
-              Equipe EBI
-            </button>
-            {openEquipe && (
-              <div className="mt-3 w-full rounded-3xl border border-slate-200 bg-white p-3 shadow-2xl shadow-slate-900/10 sm:absolute sm:right-0 sm:min-w-[15rem]">
-                <p className="px-3 pb-2 text-xs font-bold uppercase tracking-[0.2em] text-slate-400">Admin / Coordenador</p>
-                <Link to="/login?tipo=admin" onClick={closeMenus} className="block rounded-2xl px-4 py-3 text-sm font-medium text-slate-700 hover:bg-sky-50 hover:text-sky-700">
-                  Login administrador
-                </Link>
-                <Link to="/login?tipo=coordenador" onClick={closeMenus} className="block rounded-2xl px-4 py-3 text-sm font-medium text-slate-700 hover:bg-sky-50 hover:text-sky-700">
-                  Login coordenador
-                </Link>
-                <Link to="/admin/dashboard" onClick={closeMenus} className="block rounded-2xl px-4 py-3 text-sm font-medium text-slate-700 hover:bg-sky-50 hover:text-sky-700">
-                  Painel admin
-                </Link>
-                <Link to="/coordenador/dashboard" onClick={closeMenus} className="block rounded-2xl px-4 py-3 text-sm font-medium text-slate-700 hover:bg-sky-50 hover:text-sky-700">
-                  Painel coordenador
-                </Link>
-                <Link to="/admin/escanear" onClick={closeMenus} className="block rounded-2xl px-4 py-3 text-sm font-medium text-slate-700 hover:bg-sky-50 hover:text-sky-700">
-                  Escanear QR
-                </Link>
-              </div>
-            )}
-          </div>
+        <div
+          className={`${menuOpen ? 'flex' : 'hidden'} w-full flex-col gap-2 sm:order-2 sm:flex sm:w-auto sm:flex-row sm:items-center sm:gap-3`}
+        >
+          {loading ? (
+            <span className="hidden h-10 w-40 animate-pulse rounded-full bg-slate-200 sm:inline-block" />
+          ) : user ? (
+            links.map((item) => (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                onClick={fecharMenus}
+                className={({ isActive }) =>
+                  `w-full rounded-full px-4 py-2 text-center text-sm font-semibold transition sm:w-auto ${
+                    isActive ? 'bg-slate-900 text-white' : 'bg-white text-slate-600 hover:bg-slate-100'
+                  }`
+                }
+              >
+                {item.label}
+              </NavLink>
+            ))
+          ) : (
+            <>
+              <NavLink
+                to="/"
+                onClick={fecharMenus}
+                className={({ isActive }) =>
+                  `w-full rounded-full px-4 py-2 text-center text-sm font-semibold transition sm:w-auto ${
+                    isActive ? 'bg-slate-900 text-white' : 'bg-white text-slate-600 hover:bg-slate-100'
+                  }`
+                }
+              >
+                Início
+              </NavLink>
+              <Link
+                to="/login"
+                onClick={fecharMenus}
+                className="w-full rounded-full bg-slate-900 px-4 py-2 text-center text-sm font-semibold text-white transition hover:bg-slate-800 sm:w-auto"
+              >
+                Entrar
+              </Link>
+            </>
+          )}
         </div>
       </div>
     </nav>

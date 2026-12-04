@@ -1,13 +1,29 @@
 import { Route } from 'react-router-dom';
 
-import CadastroFilhoPage from '@/features/responsavel/pages/CadastroFilhoPage';
-import CadastroResponsavelPage from '@/features/responsavel/pages/CadastroResponsavelPage';
-import PainelResponsavelPage from '@/features/responsavel/pages/PainelResponsavelPage';
+import { GuestOnly, RequireRole } from '@/shared/auth/RequireRole';
+
+import CadastroFilhoPage from './pages/CadastroFilhoPage';
+import CadastroResponsavelPage from './pages/CadastroResponsavelPage';
+import PainelResponsavelPage from './pages/PainelResponsavelPage';
 
 export const responsavelRoutes = (
   <>
-    <Route path="/register" element={<CadastroResponsavelPage />} />
-    <Route path="/cadastro-filho" element={<CadastroFilhoPage />} />
-    <Route path="/pai-dashboard" element={<PainelResponsavelPage />} />
+    <Route path="/register" element={<GuestOnly><CadastroResponsavelPage /></GuestOnly>} />
+    <Route
+      path="/cadastro-filho"
+      element={
+        <RequireRole allow={['responsavel']}>
+          <CadastroFilhoPage />
+        </RequireRole>
+      }
+    />
+    <Route
+      path="/pai-dashboard"
+      element={
+        <RequireRole allow={['responsavel']}>
+          <PainelResponsavelPage />
+        </RequireRole>
+      }
+    />
   </>
 );

@@ -68,13 +68,10 @@ export default function CoordenadorDashboardPage() {
         )}
 
         <div className="mt-8 flex flex-wrap gap-3">
-          <Link
-            to="/admin/escanear"
-            className={`primary-button ${contexto?.status !== 'aberto' ? 'pointer-events-none opacity-50' : ''}`}
-          >
+          <Link to="/coordenador/escanear" className={`primary-button ${contexto?.status !== 'aberto' ? 'pointer-events-none opacity-50' : ''}`}>
             Escanear QR Code
           </Link>
-          <Link to="/admin/presencas-do-dia" className="ghost-button">
+          <Link to="/coordenador/presencas" className="ghost-button">
             Ver presenças do dia
           </Link>
         </div>

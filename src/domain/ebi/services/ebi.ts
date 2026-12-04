@@ -487,6 +487,30 @@ async function currentUser(): Promise<ApiUser> {
   return result.user;
 }
 
+export interface SessionUser {
+  id: string;
+  nome: string;
+  email: string;
+  role: SessionRole;
+  comumId: string | null;
+}
+
+export async function fetchSessionUser(): Promise<SessionUser | null> {
+  try {
+    const user = await currentUser();
+    return {
+      id: user.id,
+      nome: user.nome,
+      email: user.email,
+      role: user.role.toLowerCase() as SessionRole,
+      comumId: user.comumId
+    };
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 401) return null;
+    throw error;
+  }
+}
+
 async function loadFamily(): Promise<{ comum: ApiComum; children: ApiChild[] }> {
   const profile = await apiRequest<ApiResponsavel>('/responsaveis/me');
   const [comum, children] = await Promise.all([

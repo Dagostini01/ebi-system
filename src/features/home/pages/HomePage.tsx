@@ -1,6 +1,39 @@
 import { Link } from 'react-router-dom';
 
+import { ROLE_HOME, roleLabel, roleSummary } from '@/domain/ebi/auth/roleGuide';
+import { useSession } from '@/shared/auth/SessionContext';
+import { UserAvatar } from '@/shared/components/UserAvatar';
+
 export default function HomePage() {
+  const { user, loading } = useSession();
+
+  if (loading) {
+    return <p className="page-shell text-sm text-slate-500">Carregando sessão…</p>;
+  }
+
+  if (user) {
+    return (
+      <section className="page-shell">
+        <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
+          <UserAvatar name={user.nome} role={user.role} size="lg" />
+          <div>
+            <p className="status-chip bg-slate-900 text-white">{roleLabel(user.role)}</p>
+            <h1 className="mt-3 text-3xl font-black text-slate-900">Olá, {user.nome}</h1>
+            <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">{roleSummary(user.role)}</p>
+          </div>
+        </div>
+        <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+          <Link to={ROLE_HOME[user.role]} className="primary-button">
+            Ir para o meu painel
+          </Link>
+          <Link to="/perfil" className="ghost-button">
+            Ver meu perfil
+          </Link>
+        </div>
+      </section>
+    );
+  }
+
   return (
     <div className="space-y-8">
       <section className="hero-gradient">
@@ -64,27 +97,27 @@ export default function HomePage() {
         </div>
 
         <div className="grid gap-4">
-          <Link to="/pai-dashboard" className="glass-card block transition hover:-translate-y-1 hover:shadow-lg">
+          <Link to="/login?tipo=responsavel" className="glass-card block transition hover:-translate-y-1 hover:shadow-lg">
             <p className="status-chip-green">Responsável</p>
-            <h3 className="mt-3 text-xl font-bold text-slate-900">Painel das crianças</h3>
+            <h3 className="mt-3 text-xl font-bold text-slate-900">Entrar como responsável</h3>
             <p className="mt-2 text-sm leading-6 text-slate-600">
-              Veja os filhos cadastrados, horários de hoje e gere os QR Codes.
+              Painel da família, cadastro das crianças e QR Code.
             </p>
           </Link>
 
-          <Link to="/admin/escanear" className="glass-card block transition hover:-translate-y-1 hover:shadow-lg">
-            <p className="status-chip-blue">Admin</p>
-            <h3 className="mt-3 text-xl font-bold text-slate-900">Escanear QR</h3>
+          <Link to="/login?tipo=admin" className="glass-card block transition hover:-translate-y-1 hover:shadow-lg">
+            <p className="status-chip-blue">Administrador</p>
+            <h3 className="mt-3 text-xl font-bold text-slate-900">Entrar como administrador</h3>
             <p className="mt-2 text-sm leading-6 text-slate-600">
-              A tela mais usada durante o culto, com foco na rapidez do atendimento.
+              Abra o EBI, cadastre coordenadores e consulte as presenças da comum.
             </p>
           </Link>
 
-          <Link to="/admin/presencas-do-dia" className="glass-card block transition hover:-translate-y-1 hover:shadow-lg">
-            <p className="status-chip-amber">Monitoramento</p>
-            <h3 className="mt-3 text-xl font-bold text-slate-900">Presenças do dia</h3>
+          <Link to="/login?tipo=coordenador" className="glass-card block transition hover:-translate-y-1 hover:shadow-lg">
+            <p className="status-chip-amber">Coordenador</p>
+            <h3 className="mt-3 text-xl font-bold text-slate-900">Entrar como coordenador</h3>
             <p className="mt-2 text-sm leading-6 text-slate-600">
-              Veja quem entrou, saiu e em qual horário, tudo em uma lista mais legível.
+              Leia os QR Codes e acompanhe as presenças do dia.
             </p>
           </Link>
         </div>

@@ -1,15 +1,36 @@
-import { Route } from 'react-router-dom';
+import { Navigate, Route } from 'react-router-dom';
 
 import AdminDashboardPage from '@/features/admin/pages/AdminDashboardPage';
 import AdminPresencasDoDiaPage from '@/features/admin/pages/AdminPresencasDoDiaPage';
-import AdminScanQrPage from '@/features/admin/pages/AdminScanQrPage';
 import CadastrarCoordenadorPage from '@/features/admin/pages/CadastrarCoordenadorPage';
+import { RequireRole } from '@/shared/auth/RequireRole';
 
 export const adminRoutes = (
   <>
-    <Route path="/admin/dashboard" element={<AdminDashboardPage />} />
-    <Route path="/admin/cadastrar-coordenador" element={<CadastrarCoordenadorPage />} />
-    <Route path="/admin/escanear" element={<AdminScanQrPage />} />
-    <Route path="/admin/presencas-do-dia" element={<AdminPresencasDoDiaPage />} />
+    <Route
+      path="/admin/dashboard"
+      element={
+        <RequireRole allow={['admin']}>
+          <AdminDashboardPage />
+        </RequireRole>
+      }
+    />
+    <Route
+      path="/admin/cadastrar-coordenador"
+      element={
+        <RequireRole allow={['admin']}>
+          <CadastrarCoordenadorPage />
+        </RequireRole>
+      }
+    />
+    <Route
+      path="/admin/presencas-do-dia"
+      element={
+        <RequireRole allow={['admin']}>
+          <AdminPresencasDoDiaPage />
+        </RequireRole>
+      }
+    />
+    <Route path="/admin/escanear" element={<Navigate to="/coordenador/escanear" replace />} />
   </>
 );
