@@ -2,6 +2,18 @@
   "buildCommand": "npm install --legacy-peer-deps && npm run build",
   "outputDirectory": "dist",
   "framework": "vite",
-  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+  "rewrites": [
+    { "source": "/auth/:path*", "destination": "https://ebi-system-back.onrender.com/auth/:path*" },
+    { "source": "/comuns", "destination": "https://ebi-system-back.onrender.com/comuns" },
+    { "source": "/comuns/:path*", "destination": "https://ebi-system-back.onrender.com/comuns/:path*" },
+    { "source": "/ebis/:path*", "destination": "https://ebi-system-back.onrender.com/ebis/:path*" },
+    { "source": "/ebi-occurrences", "destination": "https://ebi-system-back.onrender.com/ebi-occurrences" },
+    { "source": "/ebi-occurrences/:path*", "destination": "https://ebi-system-back.onrender.com/ebi-occurrences/:path*" },
+    { "source": "/responsaveis", "destination": "https://ebi-system-back.onrender.com/responsaveis" },
+    { "source": "/responsaveis/:path*", "destination": "https://ebi-system-back.onrender.com/responsaveis/:path*" },
+    { "source": "/criancas/:path*", "destination": "https://ebi-system-back.onrender.com/criancas/:path*" },
+    { "source": "/usuarios/:path*", "destination": "https://ebi-system-back.onrender.com/usuarios/:path*" },
+    { "source": "/health/:path*", "destination": "https://ebi-system-back.onrender.com/health/:path*" },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
 }
-  
