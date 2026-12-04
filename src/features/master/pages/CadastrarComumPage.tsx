@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 
 import { registerComum } from '@/domain/ebi/services/ebi';
 import type { ComumCongregacao, Weekday } from '@/domain/ebi/types';
@@ -9,6 +9,7 @@ import { formatWeekdayList } from '@/shared/utils/weekday';
 const ESTADOS = ['AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MT', 'MS', 'MG', 'PA', 'PB', 'PR', 'PE', 'PI', 'RJ', 'RN', 'RS', 'RO', 'RR', 'SC', 'SP', 'SE', 'TO'];
 
 export default function CadastrarComumPage() {
+  const navigate = useNavigate();
   const [nome, setNome] = useState('');
   const [cidade, setCidade] = useState('');
   const [estado, setEstado] = useState('SP');
@@ -31,7 +32,7 @@ export default function CadastrarComumPage() {
     setErro(null);
     setCriada(null);
     try {
-      const comum = await registerComum({
+      await registerComum({
         nome,
         cidade,
         estado,
@@ -41,12 +42,7 @@ export default function CadastrarComumPage() {
         horarioFim,
         observacoes: observacoes || undefined
       });
-      setCriada(comum);
-      setNome('');
-      setCidade('');
-      setEndereco('');
-      setObservacoes('');
-      setDiasEbi([]);
+      navigate('/master/dashboard');
     } catch (err) {
       setErro(err instanceof Error ? err.message : 'Não foi possível cadastrar a comum.');
     } finally {

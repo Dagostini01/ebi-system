@@ -11,6 +11,7 @@
     { "source": "/ebi-occurrences/:path*", "destination": "https://ebi-system-back.onrender.com/ebi-occurrences/:path*" },
     { "source": "/responsaveis", "destination": "https://ebi-system-back.onrender.com/responsaveis" },
     { "source": "/responsaveis/:path*", "destination": "https://ebi-system-back.onrender.com/responsaveis/:path*" },
+    { "source": "/criancas", "destination": "https://ebi-system-back.onrender.com/criancas" },
     { "source": "/criancas/:path*", "destination": "https://ebi-system-back.onrender.com/criancas/:path*" },
     { "source": "/usuarios/:path*", "destination": "https://ebi-system-back.onrender.com/usuarios/:path*" },
     { "source": "/health/:path*", "destination": "https://ebi-system-back.onrender.com/health/:path*" },

@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 
 import { loginMaster } from '@/domain/ebi/services/ebi';
 import { useSession } from '@/shared/auth/SessionContext';
+import { PasswordField } from '@/shared/components/PasswordField';
 
 export default function MasterLoginPage() {
   const navigate = useNavigate();
@@ -53,20 +54,14 @@ export default function MasterLoginPage() {
             />
           </div>
 
-          <div>
-            <label className="app-label" htmlFor="master-senha">
-              Senha
-            </label>
-            <input
-              id="master-senha"
-              type="password"
-              autoComplete="current-password"
-              value={senha}
-              onChange={(e) => setSenha(e.target.value)}
-              className="app-input"
-              required
-            />
-          </div>
+          <PasswordField
+            id="master-senha"
+            label="Senha"
+            autoComplete="current-password"
+            value={senha}
+            onChange={setSenha}
+            required
+          />
 
           <button type="submit" disabled={enviando} className="secondary-button w-full bg-slate-900 hover:bg-slate-800">
             {enviando ? 'Validando…' : 'Entrar'}

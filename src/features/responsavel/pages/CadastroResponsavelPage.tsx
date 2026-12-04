@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 
 import { fetchPublicComuns, registerResponsavel, type PublicComum } from '@/domain/ebi/services/ebi';
+import { PasswordField } from '@/shared/components/PasswordField';
 
 export default function CadastroResponsavelPage() {
+  const navigate = useNavigate();
   const [nomePai, setNomePai] = useState('');
   const [nomeMae, setNomeMae] = useState('');
   const [email, setEmail] = useState('');
@@ -12,7 +14,6 @@ export default function CadastroResponsavelPage() {
   const [comumId, setComumId] = useState('');
   const [comuns, setComuns] = useState<PublicComum[]>([]);
   const [enviando, setEnviando] = useState(false);
-  const [ok, setOk] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
 
   useEffect(() => {
@@ -26,11 +27,10 @@ export default function CadastroResponsavelPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setEnviando(true);
-    setOk(false);
     setErro(null);
     try {
       await registerResponsavel({ nomePai, nomeMae, email, telefone, senha, comumId });
-      setOk(true);
+      navigate('/login', { state: { aviso: 'Conta criada. Entre com o e-mail e a senha.' } });
     } catch (err) {
       setErro(err instanceof Error ? err.message : 'Não foi possível criar a conta.');
     } finally {
@@ -57,11 +57,6 @@ export default function CadastroResponsavelPage() {
           </div>
         </div>
 
-        {ok && (
-          <p className="mb-5 rounded-2xl bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-700">
-            Conta criada. Entre com o e-mail e a senha.
-          </p>
-        )}
         {erro && <p className="mb-5 rounded-2xl bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700">{erro}</p>}
 
         <form onSubmit={(e) => void handleSubmit(e)} className="grid gap-5 md:grid-cols-2">
@@ -93,12 +88,16 @@ export default function CadastroResponsavelPage() {
             <input id="telefone" type="tel" placeholder="(11) 99999-9999" value={telefone} onChange={(e) => setTelefone(e.target.value)} className="app-input" />
           </div>
 
-          <div>
-            <label className="app-label" htmlFor="senha">
-              Senha
-            </label>
-            <input id="senha" type="password" placeholder="Mínimo de 12 caracteres" value={senha} onChange={(e) => setSenha(e.target.value)} className="app-input" minLength={12} required />
-          </div>
+          <PasswordField
+            id="senha"
+            label="Senha"
+            placeholder="Mínimo de 12 caracteres"
+            value={senha}
+            onChange={setSenha}
+            minLength={12}
+            required
+            autoComplete="new-password"
+          />
 
           <div>
             <label className="app-label" htmlFor="comumId">

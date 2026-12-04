@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 
 import { login, type SessionRole } from '@/domain/ebi/services/ebi';
 import type { LoginTipo } from '@/domain/ebi/types';
 import { useSession } from '@/shared/auth/SessionContext';
+import { PasswordField } from '@/shared/components/PasswordField';
 
 const TIPOS: { id: LoginTipo; label: string; descricao: string; chip: string }[] = [
   {
@@ -57,6 +58,7 @@ function parseTipo(value: string | null): LoginTipo {
 
 export default function LoginPage() {
   const [searchParams] = useSearchParams();
+  const location = useLocation();
   const navigate = useNavigate();
   const { refresh } = useSession();
   const tipoInicial = parseTipo(searchParams.get('tipo'));
@@ -67,6 +69,10 @@ export default function LoginPage() {
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
 
+  const aviso =
+    location.state && typeof location.state === 'object' && 'aviso' in location.state
+      ? String((location.state as { aviso?: unknown }).aviso ?? '')
+      : '';
   const hero = useMemo(() => HERO[tipo], [tipo]);
   const tipoAtual = TIPOS.find((item) => item.id === tipo)!;
   const heroGradient = tipo === 'admin' ? 'hero-gradient bg-gradient-to-br from-sky-600 via-cyan-500 to-indigo-600' : 'hero-gradient';
@@ -125,6 +131,7 @@ export default function LoginPage() {
             ))}
           </div>
 
+          {aviso && <p className="mb-4 rounded-2xl bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-700">{aviso}</p>}
           {erro && <p className="mb-4 rounded-2xl bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700">{erro}</p>}
 
           <form onSubmit={(e) => void handleSubmit(e)} className="space-y-5">
@@ -150,21 +157,15 @@ export default function LoginPage() {
               />
             </div>
 
-            <div>
-              <label className="app-label" htmlFor="senha">
-                Senha
-              </label>
-              <input
-                id="senha"
-                type="password"
-                autoComplete="current-password"
-                placeholder="Digite sua senha"
-                value={senha}
-                onChange={(e) => setSenha(e.target.value)}
-                className="app-input"
-                required
-              />
-            </div>
+            <PasswordField
+              id="senha"
+              label="Senha"
+              autoComplete="current-password"
+              placeholder="Digite sua senha"
+              value={senha}
+              onChange={setSenha}
+              required
+            />
 
             <button
               type="submit"

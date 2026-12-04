@@ -1,6 +1,7 @@
 import { Route } from 'react-router-dom';
 
 import AdminRegisterPage from '@/features/admin/pages/AdminRegisterPage';
+import CriancasCadastradasPage from '@/features/criancas/pages/CriancasCadastradasPage';
 import CadastrarComumPage from '@/features/master/pages/CadastrarComumPage';
 import MasterDashboardPage from '@/features/master/pages/MasterDashboardPage';
 import { RequireRole } from '@/shared/auth/RequireRole';
@@ -20,6 +21,14 @@ export const masterRoutes = (
       element={
         <RequireRole allow={['master']}>
           <CadastrarComumPage />
+        </RequireRole>
+      }
+    />
+    <Route
+      path="/master/criancas"
+      element={
+        <RequireRole allow={['master']}>
+          <CriancasCadastradasPage />
         </RequireRole>
       }
     />

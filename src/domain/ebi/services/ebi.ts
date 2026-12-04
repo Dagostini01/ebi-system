@@ -242,6 +242,23 @@ export async function fetchComunsCongregacao(): Promise<ComumCongregacao[]> {
   return Promise.all(comuns.map((comum) => toComumView(comum)));
 }
 
+export interface RegisteredChild {
+  id: string;
+  nome: string;
+  dataNascimento: string | null;
+  idade: number | null;
+  observacoes: string | null;
+  ativa: boolean;
+  comumId: string;
+  comumNome: string;
+  responsavelNome: string;
+  responsavelEmail: string;
+}
+
+export async function fetchRegisteredChildren(): Promise<RegisteredChild[]> {
+  return apiRequest<RegisteredChild[]>('/criancas');
+}
+
 export async function fetchComunsSemAdmin(): Promise<ComumCongregacao[]> {
   const comuns = await fetchComunsCongregacao();
   return comuns.filter((comum) => comum.ativa && !comum.adminId);

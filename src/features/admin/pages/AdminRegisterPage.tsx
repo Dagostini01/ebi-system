@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 
 import { fetchComunsSemAdmin, fetchCurrentStaff, registerAdmin } from '@/domain/ebi/services/ebi';
 import type { ComumCongregacao, StaffProfile } from '@/domain/ebi/types';
 import { canRegisterAdmin } from '@/domain/ebi/auth/permissions';
+import { PasswordField } from '@/shared/components/PasswordField';
 import { formatWeekdayList } from '@/shared/utils/weekday';
 
 export default function AdminRegisterPage() {
+  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const comumIdInicial = searchParams.get('comumId') ?? '';
 
@@ -42,6 +44,7 @@ export default function AdminRegisterPage() {
     try {
       const admin = await registerAdmin({ nome, cpf, email, senha, comumId });
       setAdminCriado(admin);
+      navigate('/master/dashboard');
     } catch (err) {
       setErro(err instanceof Error ? err.message : 'Não foi possível cadastrar.');
     } finally {
@@ -135,13 +138,16 @@ export default function AdminRegisterPage() {
           <input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} className="app-input" required />
         </div>
 
-        <div>
-          <label className="app-label" htmlFor="senha">
-            Senha inicial
-          </label>
-          <input id="senha" type="password" value={senha} onChange={(e) => setSenha(e.target.value)} className="app-input" minLength={12} required />
-          <p className="mt-2 text-xs text-slate-500">Mínimo de 12 caracteres.</p>
-        </div>
+        <PasswordField
+          id="senha"
+          label="Senha inicial"
+          value={senha}
+          onChange={setSenha}
+          minLength={12}
+          required
+          autoComplete="new-password"
+          hint="Mínimo de 12 caracteres."
+        />
 
         <div className="flex flex-wrap gap-3">
           <button

@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 
 import { fetchComunsCongregacao, fetchCurrentStaff, registerCoordenador } from '@/domain/ebi/services/ebi';
 import type { ComumCongregacao, StaffProfile } from '@/domain/ebi/types';
 import { canRegisterCoordenador } from '@/domain/ebi/auth/permissions';
+import { PasswordField } from '@/shared/components/PasswordField';
 
 export default function CadastrarCoordenadorPage() {
+  const navigate = useNavigate();
   const [actor, setActor] = useState<StaffProfile | null>(null);
   const [comuns, setComuns] = useState<ComumCongregacao[]>([]);
   const [nome, setNome] = useState('');
@@ -37,6 +39,7 @@ export default function CadastrarCoordenadorPage() {
     try {
       const coord = await registerCoordenador({ nome, cpf, email, senha, comumId });
       setCriado(coord);
+      navigate('/admin/dashboard');
     } catch (err) {
       setErro(err instanceof Error ? err.message : 'Não foi possível cadastrar.');
     } finally {
@@ -118,13 +121,16 @@ export default function CadastrarCoordenadorPage() {
           </label>
           <input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} className="app-input" required />
         </div>
-        <div>
-          <label className="app-label" htmlFor="senha">
-            Senha inicial
-          </label>
-          <input id="senha" type="password" value={senha} onChange={(e) => setSenha(e.target.value)} className="app-input" minLength={12} required />
-          <p className="mt-2 text-xs text-slate-500">Mínimo de 12 caracteres.</p>
-        </div>
+        <PasswordField
+          id="senha"
+          label="Senha inicial"
+          value={senha}
+          onChange={setSenha}
+          minLength={12}
+          required
+          autoComplete="new-password"
+          hint="Mínimo de 12 caracteres."
+        />
         <button type="submit" disabled={enviando || !comumId} className="secondary-button w-full bg-slate-900">
           {enviando ? 'Salvando…' : 'Cadastrar coordenador'}
         </button>

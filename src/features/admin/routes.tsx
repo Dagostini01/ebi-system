@@ -3,6 +3,7 @@ import { Navigate, Route } from 'react-router-dom';
 import AdminDashboardPage from '@/features/admin/pages/AdminDashboardPage';
 import AdminPresencasDoDiaPage from '@/features/admin/pages/AdminPresencasDoDiaPage';
 import CadastrarCoordenadorPage from '@/features/admin/pages/CadastrarCoordenadorPage';
+import CriancasCadastradasPage from '@/features/criancas/pages/CriancasCadastradasPage';
 import { RequireRole } from '@/shared/auth/RequireRole';
 
 export const adminRoutes = (
@@ -20,6 +21,14 @@ export const adminRoutes = (
       element={
         <RequireRole allow={['admin']}>
           <CadastrarCoordenadorPage />
+        </RequireRole>
+      }
+    />
+    <Route
+      path="/admin/criancas"
+      element={
+        <RequireRole allow={['admin']}>
+          <CriancasCadastradasPage />
         </RequireRole>
       }
     />

@@ -24,6 +24,7 @@ const NAV: Record<SessionRole, RoleNavItem[]> = {
   ],
   admin: [
     { to: '/admin/dashboard', label: 'Painel' },
+    { to: '/admin/criancas', label: 'Crianças' },
     { to: '/admin/cadastrar-coordenador', label: 'Coordenadores' },
     { to: '/admin/presencas-do-dia', label: 'Presenças' }
   ],
@@ -34,6 +35,7 @@ const NAV: Record<SessionRole, RoleNavItem[]> = {
   ],
   master: [
     { to: '/master/dashboard', label: 'Painel' },
+    { to: '/master/criancas', label: 'Crianças' },
     { to: '/master/comuns/nova', label: 'Nova comum' },
     { to: '/master/cadastrar-admin', label: 'Administradores' }
   ]
